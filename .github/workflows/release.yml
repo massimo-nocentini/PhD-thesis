@@ -24,10 +24,21 @@ jobs:
         with:
           submodules: false
 
-      - name: Initialize submodules over HTTPS
+      - name: Initialize required submodules over HTTPS
+        env:
+          SUBMODULES_TOKEN: ${{ secrets.SUBMODULES_TOKEN }}
         run: |
-          git config --global url."https://github.com/".insteadOf "git@github.com:"
-          git submodule update --init --recursive
+          if [ -n "$SUBMODULES_TOKEN" ]; then
+            git config --global url."https://x-access-token:${SUBMODULES_TOKEN}@github.com/".insteadOf "git@github.com:"
+          else
+            git config --global url."https://github.com/".insteadOf "git@github.com:"
+          fi
+          # deps/SCILP is not needed to build the PDF (SCILP/scilp.{tex,bib} are already committed).
+          git submodule update --init --recursive \
+            deps/algebraic-gf-for-languages-avoiding-Riordan-patterns \
+            deps/competitive-programming \
+            deps/oeis-tools \
+            deps/simulation-methods
 
       - name: Install Pygments and DejaVu fonts
         run: |
