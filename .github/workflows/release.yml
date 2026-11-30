@@ -45,10 +45,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends python3-pygments fonts-dejavu-core
 
-      - name: Install Tectonic
-        uses: taiki-e/install-action@v2
-        with:
-          tool: tectonic
+      - name: Install Tectonic (prebuilt static binary)
+        run: |
+          curl -fsSL https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz \
+            | sudo tar -xz -C /usr/local/bin tectonic
+          tectonic --version
 
       - name: Cache Tectonic bundle
         uses: actions/cache@v4
